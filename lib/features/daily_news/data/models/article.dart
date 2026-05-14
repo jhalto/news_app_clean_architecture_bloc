@@ -27,6 +27,7 @@ class NewsModel extends NewsEntity {
     };
   }
 }
+
 class ArticleModel extends ArticleEntity {
   const ArticleModel({
     required super.source,

@@ -6,6 +6,7 @@ import 'package:news_app_clean_architecture_bloc/features/daily_news/presentatio
 import 'package:news_app_clean_architecture_bloc/features/daily_news/presentation/bloc/article/remote/remote_article_event.dart';
 import 'package:news_app_clean_architecture_bloc/features/daily_news/presentation/bloc/article/remote/remote_article_state.dart';
 import 'package:news_app_clean_architecture_bloc/features/daily_news/presentation/pages/news_detail_page.dart';
+import 'package:shimmer/shimmer.dart';
 
 class DailyNewsPage extends StatelessWidget {
   const DailyNewsPage({super.key});
@@ -36,9 +37,13 @@ class DailyNewsPage extends StatelessWidget {
     return BlocBuilder<RemoteArticleBloc, RemoteArticleState>(
       builder: (context, state) {
         if (state is RemoteArticleLoading) {
-          return const Center(child: CupertinoActivityIndicator());
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: 5,
+            separatorBuilder: (_, __) => const SizedBox(height: 16),
+            itemBuilder: (_, __) => const _ShimmerNewsCard(),
+          );
         }
-
         if (state is RemoteArticleError) {
           return const _ErrorView();
         }
@@ -52,9 +57,10 @@ class DailyNewsPage extends StatelessWidget {
 
           return RefreshIndicator(
             onRefresh: () async {
-              context.read<RemoteArticleBloc>()..add(GetArticles());
+              context.read<RemoteArticleBloc>().add(GetArticles());
             },
             child: ListView.separated(
+              physics: AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               itemCount: articles.length,
               separatorBuilder: (_, __) => const SizedBox(height: 16),
@@ -210,6 +216,25 @@ class _EmptyView extends StatelessWidget {
       child: Text(
         "No News Available",
         style: TextStyle(fontSize: 16, color: Colors.grey),
+      ),
+    );
+  }
+}
+
+class _ShimmerNewsCard extends StatelessWidget {
+  const _ShimmerNewsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: Colors.grey.shade300,
+      highlightColor: Colors.grey.shade100,
+      child: Container(
+        height: 200,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
       ),
     );
   }

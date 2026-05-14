@@ -11,7 +11,7 @@ abstract class RemoteArticleState extends Equatable{
   const RemoteArticleState({this.news, this.error});
 
   @override
-  List<Object> get props => [news!, error!];
+  List<Object?> get props => [news, error];
 }
 
 class RemoteArticleLoading extends RemoteArticleState{
