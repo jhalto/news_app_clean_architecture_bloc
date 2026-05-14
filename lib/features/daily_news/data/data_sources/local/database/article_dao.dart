@@ -20,10 +20,7 @@ class ArticleDao extends DatabaseAccessor<AppDatabase> {
 
     return rows.map((e) {
       return ArticleEntity(
-        source: SourceEntity(
-          id: e.sourceId,
-          name: e.sourceName,
-        ),
+        source: SourceEntity(id: e.sourceId, name: e.sourceName),
         author: e.author,
         title: e.title,
         description: e.description,
@@ -40,8 +37,6 @@ class ArticleDao extends DatabaseAccessor<AppDatabase> {
   }
 
   Future<void> syncArticles(List<ArticleEntity> articles) async {
-    await clearArticles();
-
     final companions = articles.map((e) {
       return ArticlesTableCompanion.insert(
         sourceId: Value(e.source.id),

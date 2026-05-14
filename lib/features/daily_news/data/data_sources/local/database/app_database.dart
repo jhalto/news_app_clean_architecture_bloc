@@ -26,6 +26,6 @@ LazyDatabase _openConnection() {
     final dbFolder = await getApplicationDocumentsDirectory();
     final file = File(p.join(dbFolder.path, 'app_database.sqlite'));
 
-    return NativeDatabase.createInBackground(file);
+    return NativeDatabase(file);
   });
 }

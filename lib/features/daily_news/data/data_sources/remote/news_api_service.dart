@@ -4,7 +4,7 @@ import 'package:retrofit/retrofit.dart';
 import 'package:dio/dio.dart';
 part 'news_api_service.g.dart';
 
-@RestApi(baseUrl:Urls.newsApiBaseUrl)
+@RestApi(baseUrl: Urls.newsApiBaseUrl)
 abstract class NewsApiService {
   factory NewsApiService(Dio dio) = _NewsApiService;
   @GET('/top-headlines')
@@ -12,5 +12,8 @@ abstract class NewsApiService {
     @Query("apiKey") required String apiKey,
     @Query("country") String? country,
     @Query("category") String? category,
+
+    @Query("page") int? page,
+    @Query("pageSize") int? pageSize,
   });
 }

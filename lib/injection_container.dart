@@ -9,6 +9,7 @@ import 'package:news_app_clean_architecture_bloc/features/daily_news/data/data_s
 import 'package:news_app_clean_architecture_bloc/features/daily_news/data/repositories/article_repository_impl.dart';
 import 'package:news_app_clean_architecture_bloc/features/daily_news/domain/repositories/article_repository.dart';
 import 'package:news_app_clean_architecture_bloc/features/daily_news/domain/usecases/get_article.dart';
+import 'package:news_app_clean_architecture_bloc/features/daily_news/domain/usecases/get_cached_article_use_case.dart';
 import 'package:news_app_clean_architecture_bloc/features/daily_news/presentation/bloc/article/remote/remote_article_bloc.dart';
 
 final sl = GetIt.instance;
@@ -48,7 +49,14 @@ Future<void> initializeDependencies() async {
     GetArticleUseCase(sl<ArticleRepository>()),
   );
 
+  sl.registerSingleton<GetCachedArticleUseCase>(
+    GetCachedArticleUseCase(sl<ArticleRepository>()),
+  );
+
   sl.registerFactory<RemoteArticleBloc>(
-    () => RemoteArticleBloc(sl<GetArticleUseCase>()),
+    () => RemoteArticleBloc(
+      sl<GetArticleUseCase>(),
+      sl<GetCachedArticleUseCase>(),
+    ),
   );
 }

@@ -8,8 +8,35 @@ import 'package:news_app_clean_architecture_bloc/features/daily_news/presentatio
 import 'package:news_app_clean_architecture_bloc/features/daily_news/presentation/pages/news_detail_page.dart';
 import 'package:shimmer/shimmer.dart';
 
-class DailyNewsPage extends StatelessWidget {
+class DailyNewsPage extends StatefulWidget {
   const DailyNewsPage({super.key});
+
+  @override
+  State<DailyNewsPage> createState() => _DailyNewsPageState();
+}
+
+class _DailyNewsPageState extends State<DailyNewsPage> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 300) {
+        context.read<RemoteArticleBloc>().add(const LoadMoreArticles());
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -17,19 +44,6 @@ class DailyNewsPage extends StatelessWidget {
       backgroundColor: Colors.white,
       appBar: _buildAppBar(),
       body: _buildBody(),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      title: const Text(
-        "Daily News",
-        style: TextStyle(fontWeight: FontWeight.bold),
-      ),
-      centerTitle: true,
-      elevation: 0,
-      backgroundColor: Colors.white,
-      foregroundColor: Colors.black,
     );
   }
 
@@ -44,6 +58,7 @@ class DailyNewsPage extends StatelessWidget {
             itemBuilder: (_, __) => const _ShimmerNewsCard(),
           );
         }
+
         if (state is RemoteArticleError) {
           return const _ErrorView();
         }
@@ -57,15 +72,28 @@ class DailyNewsPage extends StatelessWidget {
 
           return RefreshIndicator(
             onRefresh: () async {
-              context.read<RemoteArticleBloc>().add(GetArticles());
+              context.read<RemoteArticleBloc>().add(
+                const GetArticles(isRefresh: true),
+              );
             },
             child: ListView.separated(
-              physics: AlwaysScrollableScrollPhysics(),
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
-              itemCount: articles.length,
+              itemCount: state.isLoadingMore
+                  ? articles.length + 1
+                  : articles.length,
               separatorBuilder: (_, __) => const SizedBox(height: 16),
               itemBuilder: (context, index) {
+                if (index >= articles.length) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+
                 final article = articles[index];
+
                 return InkWell(
                   onTap: () {
                     Navigator.push(
@@ -88,6 +116,21 @@ class DailyNewsPage extends StatelessWidget {
 
         return const SizedBox();
       },
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      title: const Text(
+        "Daily News",
+        style: TextStyle(fontWeight: FontWeight.bold),
+      ),
+      centerTitle: true,
+      elevation: 0,
+      automaticallyImplyActions: false,
+      
+      backgroundColor: Colors.white,
+      foregroundColor: Colors.black,
     );
   }
 }
